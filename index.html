@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VELOCE — Hypercar Series 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ═══════════════════════════════════════════════════════════════════
+           DESIGN TOKENS & RESET
+           ═══════════════════════════════════════════════════════════════════ */
+        :root {
+            --void: #080808;
+            --gold: #C8A96E;
+            --red: #FF2D00;
+            --titanium: #E8E8E8;
+            --carbon: #141414;
+            --dark-grey: #1a1a1a;
+            --border: #2a2a2a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        body {
+            background: var(--void);
+            color: var(--titanium);
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 400;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           CANVAS & 3D SCENE
+           ═══════════════════════════════════════════════════════════════════ */
+        canvas#canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 0;
+        }
+
+        /* Mobile: hide canvas */
+        @media (max-width: 767px) {
+            canvas#canvas-container {
+                display: none;
+            }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           CUSTOM CURSOR
+           ═══════════════════════════════════════════════════════════════════ */
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--gold);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            mix-blend-mode: screen;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, border-color 0.3s;
+        }
+
+        .cursor.hover {
+            width: 40px;
+            height: 40px;
+            border-color: var(--red);
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           HERO SECTION
+           ═══════════════════════════════════════════════════════════════════ */
+        .hero {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4rem;
+            z-index: 1;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 45, 0, 0.1), transparent 50%);
+            pointer-events: none;
+        }
+
+        /* Header Navigation */
+        .nav-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 2rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 0.3em;
+            color: var(--gold);
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 3rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 11px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--titanium);
+            text-decoration: none;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: var(--gold);
+        }
+
+        /* Hero Content */
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            max-width: 600px;
+            margin-top: 4rem;
+        }
+
+        .hero-eyebrow {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 11px;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--red);
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .hero-headline {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(60px, 8vw, 96px);
+            font-weight: 700;
+            line-height: 1.1;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            color: var(--titanium);
+        }
+
+        .hero-headline .gold-word {
+            background: linear-gradient(135deg, var(--gold), #e8c547);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtext {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            letter-spacing: 0.08em;
+            color: #999;
+            margin-bottom: 2.5rem;
+            line-height: 1.8;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 14px 28px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: var(--gold);
+            color: var(--void);
+            border-color: var(--gold);
+        }
+
+        .btn-primary:hover {
+            background: var(--red);
+            border-color: var(--red);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--titanium);
+            border-color: var(--titanium);
+        }
+
+        .btn-ghost:hover {
+            background: var(--red);
+            border-color: var(--red);
+            color: white;
+        }
+
+        .hero-scroll-indicator {
+            position: absolute;
+            bottom: 3rem;
+            left: 4rem;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #666;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(4px); }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           STATS BAR (sticky)
+           ═══════════════════════════════════════════════════════════════════ */
+        .stats-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: rgba(15, 15, 15, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            align-items: center;
+            padding: 0 4rem;
+            gap: 2rem;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .stats-bar.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--gold);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #888;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           MODELS SECTION
+           ═══════════════════════════════════════════════════════════════════ */
+        .models-section {
+            position: relative;
+            min-height: 100vh;
+            padding: 120px 4rem 60px;
+            background: linear-gradient(180deg, var(--void) 0%, var(--dark-grey) 100%);
+            z-index: 1;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(40px, 6vw, 64px);
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--titanium);
+            margin-bottom: 4rem;
+            letter-spacing: 0.05em;
+        }
+
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .model-card {
+            background: var(--carbon);
+            border-top: 3px solid var(--gold);
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .model-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(200, 169, 110, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .model-card:hover {
+            border-color: var(--red);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(200, 169, 110, 0.15);
+        }
+
+        .model-card:hover::before {
+            left: 100%;
+        }
+
+        .model-silhouette {
+            width: 100%;
+            height: 150px;
+            margin: 1rem 0;
+            background: linear-gradient(135deg, rgba(200, 169, 110, 0.1), transparent);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            opacity: 0.7;
+        }
+
+        .model-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.08em;
+        }
+
+        .model-tagline {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+
+        .model-specs {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .model-spec {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+            color: #aaa;
+        }
+
+        .model-spec-value {
+            color: var(--gold);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 600;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           PERFORMANCE SECTION
+           ═══════════════════════════════════════════════════════════════════ */
+        .performance-section {
+            position: relative;
+            min-height: 100vh;
+            padding: 120px 4rem 60px;
+            background: var(--carbon);
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .performance-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 400px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 45, 0, 0.15));
+            transform: skewX(-20deg);
+            pointer-events: none;
+        }
+
+        .performance-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .performance-left h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 700;
+            line-height: 1.2;
+            text-transform: uppercase;
+            color: var(--titanium);
+            letter-spacing: 0.04em;
+        }
+
+        .performance-features {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .feature-block {
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-start;
+        }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 20px;
+        }
+
+        .feature-content h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.1em;
+        }
+
+        .feature-content p {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 13px;
+            color: #aaa;
+            line-height: 1.6;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           TIMELINE SECTION
+           ═══════════════════════════════════════════════════════════════════ */
+        .timeline-section {
+            position: relative;
+            min-height: 100vh;
+            padding: 120px 4rem 60px;
+            background: linear-gradient(180deg, var(--dark-grey) 0%, var(--void) 100%);
+            z-index: 1;
+        }
+
+        .timeline-container {
+            height: 400px;
+            display: flex;
+            align-items: center;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            gap: 8rem;
+            padding: 2rem 0;
+        }
+
+        .timeline-item {
+            flex-shrink: 0;
+            width: 280px;
+            text-align: center;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: var(--gold);
+            border-radius: 50%;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 20px rgba(200, 169, 110, 0.6);
+        }
+
+        .timeline-year {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 1rem;
+            letter-spacing: 0.1em;
+        }
+
+        .timeline-description {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 12px;
+            color: #888;
+            line-height: 1.8;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           CONFIGURE SECTION
+           ═══════════════════════════════════════════════════════════════════ */
+        .configure-section {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 6rem 4rem;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 45, 0, 0.05), transparent 70%),
+                        linear-gradient(180deg, var(--void) 0%, var(--dark-grey) 100%);
+            z-index: 1;
+            text-align: center;
+        }
+
+        .configure-headline {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(48px, 8vw, 72px);
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--titanium);
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.06em;
+        }
+
+        .configure-subtext {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 16px;
+            color: #aaa;
+            max-width: 500px;
+            margin-bottom: 3rem;
+            line-height: 1.8;
+        }
+
+        .btn-configure {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            padding: 18px 40px;
+            background: var(--gold);
+            color: var(--void);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 700;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-configure::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--red);
+            transition: left 0.3s ease;
+            z-index: -1;
+        }
+
+        .btn-configure:hover {
+            color: white;
+        }
+
+        .btn-configure:hover::before {
+            left: 0;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           FOOTER
+           ═══════════════════════════════════════════════════════════════════ */
+        footer {
+            background: #000;
+            border-top: 1px solid var(--gold);
+            padding: 3rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1;
+            position: relative;
+        }
+
+        .footer-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .footer-links a {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #666;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--gold);
+        }
+
+        .footer-copyright {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           ANIMATIONS
+           ═══════════════════════════════════════════════════════════════════ */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 1.2s ease-out forwards;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           RESPONSIVE
+           ═══════════════════════════════════════════════════════════════════ */
+        @media (max-width: 1024px) {
+            .hero {
+                padding: 2rem;
+            }
+
+            .nav-header {
+                padding: 1.5rem 2rem;
+            }
+
+            .nav-links {
+                gap: 1.5rem;
+            }
+
+            .performance-content {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .models-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-header {
+                flex-direction: column;
+                gap: 1.5rem;
+                text-align: center;
+            }
+
+            .nav-links {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .hero {
+                flex-direction: column;
+                justify-content: center;
+                padding: 2rem;
+                text-align: center;
+            }
+
+            .hero-content {
+                max-width: 100%;
+                margin-top: 2rem;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+            }
+
+            .hero-scroll-indicator {
+                left: 50%;
+                transform: translateX(-50%);
+                bottom: 1rem;
+            }
+
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+                padding: 1rem 2rem;
+                height: auto;
+                gap: 1rem;
+            }
+
+            .models-section,
+            .performance-section,
+            .timeline-section,
+            .configure-section {
+                padding: 60px 2rem;
+            }
+
+            .models-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 32px;
+                margin-bottom: 2rem;
+            }
+
+            footer {
+                flex-direction: column;
+                gap: 1.5rem;
+                text-align: center;
+                padding: 2rem;
+            }
+
+            .footer-links {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero {
+                min-height: 100vh;
+            }
+
+            .hero-headline {
+                font-size: 36px;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+
+            .stat-value {
+                font-size: 20px;
+            }
+
+            .section-title {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+
+    <!-- Canvas Container for 3D Scene -->
+    <canvas id="canvas-container"></canvas>
+
+    <!-- Stats Bar (sticky) -->
+    <div class="stats-bar" id="stats-bar">
+        <div class="stat-item">
+            <div class="stat-value" data-target="2.3">0.0</div>
+            <div class="stat-label">0–100 KM/H</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" data-target="340">0</div>
+            <div class="stat-label">Top Speed KM/H</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" data-target="1200">0</div>
+            <div class="stat-label">Brake Horsepower</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" data-target="980">0</div>
+            <div class="stat-label">Dry Weight KG</div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="nav-header">
+            <div class="logo">VELOCE</div>
+            <ul class="nav-links">
+                <li><a href="#models">MODELS</a></li>
+                <li><a href="#performance">PERFORMANCE</a></li>
+                <li><a href="#legacy">LEGACY</a></li>
+                <li><a href="#configure">CONFIGURE</a></li>
+            </ul>
+        </div>
+
+        <div class="hero-content">
+            <div class="hero-eyebrow">2026 HYPERCAR SERIES</div>
+            <h1 class="hero-headline">
+                <span style="display: block;">BORN FROM</span>
+                <span style="display: block;"><span class="gold-word">VELOCITY</span></span>
+            </h1>
+            <p class="hero-subtext">
+                0–100 km/h in 2.3s · 1,200 BHP · Carbon Monocoque<br>
+                Hand-Assembled Excellence
+            </p>
+            <div class="hero-buttons">
+                <button class="btn btn-primary">CONFIGURE YOURS</button>
+                <button class="btn btn-ghost">WATCH FILM</button>
+            </div>
+        </div>
+
+        <div class="hero-scroll-indicator">SCROLL TO EXPLORE ↓</div>
+    </section>
+
+    <!-- Models Section -->
+    <section class="models-section" id="models">
+        <h2 class="section-title">THE FLEET</h2>
+        <div class="models-grid">
+            <div class="model-card">
+                <div class="model-silhouette">🏎️</div>
+                <div class="model-name">VELOCE GT</div>
+                <div class="model-tagline">Grand Touring Perfection</div>
+                <div class="model-specs">
+                    <div class="model-spec">
+                        <span>Power</span>
+                        <span class="model-spec-value">1,200 BHP</span>
+                    </div>
+                    <div class="model-spec">
+                        <span>Weight</span>
+                        <span class="model-spec-value">1,100 KG</span>
+                    </div>
+                    <div class="model-spec">
+                        <span>0–100 KM/H</span>
+                        <span class="model-spec-value">2.3S</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="model-card">
+                <div class="model-silhouette">🔥</div>
+                <div class="model-name">VELOCE RS</div>
+                <div class="model-tagline">Track-Only Savage</div>
+                <div class="model-specs">
+                    <div class="model-spec">
+                        <span>Power</span>
+                        <span class="model-spec-value">1,350 BHP</span>
+                    </div>
+                    <div class="model-spec">
+                        <span>Weight</span>
+                        <span class="model-spec-value">980 KG</span>
+                    </div>
+                    <div class="model-spec">
+                        <span>0–100 KM/H</span>
+                        <span class="model-spec-value">2.1S</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="model-card">
+                <div class="model-silhouette">⚡</div>
+                <div class="model-name">VELOCE NERO</div>
+                <div class="model-tagline">Silent Electric Beast</div>
+                <div class="model-specs">
+                    <div class="model-spec">
+                        <span>Power</span>
+                        <span class="model-spec-value">1,100 BHP</span>
+                    </div>
+                    <div class="model-spec">
+                        <span>Weight</span>
+                        <span class="model-spec-value">1,280 KG</span>
+                    </div>
+                    <div class="model-spec">
+                        <span>0–100 KM/H</span>
+                        <span class="model-spec-value">2.2S</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Performance Section -->
+    <section class="performance-section" id="performance">
+        <div class="performance-content">
+            <div class="performance-left">
+                <h2>ENGINEERED WITHOUT COMPROMISE</h2>
+            </div>
+            <div class="performance-features">
+                <div class="feature-block">
+                    <div class="feature-icon">🔴</div>
+                    <div class="feature-content">
+                        <h3>Twin-Turbo V12</h3>
+                        <p>6.5L displacement with forged internals, hand-assembled by master craftspeople.</p>
+                    </div>
+                </div>
+                <div class="feature-block">
+                    <div class="feature-icon">🔴</div>
+                    <div class="feature-content">
+                        <h3>Active Aero System</h3>
+                        <p>Intelligent rear wing deploys at 120 km/h for dynamic downforce and stability.</p>
+                    </div>
+                </div>
+                <div class="feature-block">
+                    <div class="feature-icon">🔴</div>
+                    <div class="feature-content">
+                        <h3>Carbon Ceramic Brakes</h3>
+                        <p>Race-proven stopping power with zero fade, even under extreme track conditions.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section class="timeline-section" id="legacy">
+        <h2 class="section-title">OUR LEGACY</h2>
+        <div class="timeline-container" id="timeline-scroll">
+            <div class="timeline-item">
+                <div class="timeline-year">1998</div>
+                <div class="timeline-description">Veloce founded. First prototype builds momentum in European racing circuits.</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">2004</div>
+                <div class="timeline-description">VELOCE GT1 wins Le Mans. Industry transforms. Supercar era begins.</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">2010</div>
+                <div class="timeline-description">F1 Heritage partnership. Hybrid powertrain revolution launched.</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">2016</div>
+                <div class="timeline-description">Veloce NERO Concept unveiled. Electric hypercar announced.</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">2026</div>
+                <div class="timeline-description">Hypercar Series production begins. Your Veloce awaits.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Configure Section -->
+    <section class="configure-section" id="configure">
+        <h1 class="configure-headline">YOUR VELOCE AWAITS</h1>
+        <p class="configure-subtext">Every car hand-built in 14 weeks. Bespoke interiors. Unlimited possibilities. Yours starts now.</p>
+        <button class="btn-configure">BEGIN CONFIGURATION</button>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-logo">VELOCE</div>
+        <ul class="footer-links">
+            <li><a href="#">ABOUT</a></li>
+            <li><a href="#">MODELS</a></li>
+            <li><a href="#">CONTACT</a></li>
+            <li><a href="#">PRIVACY</a></li>
+        </ul>
+        <div class="footer-copyright">© 2026 VELOCE AUTOMOBILI. ALL RIGHTS RESERVED.</div>
+    </footer>
+
+    <!-- Three.js from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- GSAP from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════════════
+        // 3D SCENE SETUP WITH THREE.JS
+        // ═══════════════════════════════════════════════════════════════════
+
+        const canvas = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x080808);
+        scene.fog = new THREE.Fog(0x080808, 500, 1500);
+
+        const camera = new THREE.PerspectiveCamera(
+            75,
+            window.innerWidth / window.innerHeight,
+            0.1,
+            10000
+        );
+        camera.position.set(0, 2, 8);
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({
+            canvas: canvas,
+            antialias: true,
+            alpha: false
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFShadowShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1;
+
+        console.log('Three.js Renderer:', {
+            webgl: renderer.capabilities.isWebGL2 ? 'WebGL 2' : 'WebGL 1',
+            version: THREE.REVISION,
+            canvas: `${window.innerWidth}x${window.innerHeight}`,
+            pixelRatio: window.devicePixelRatio
+        });
+
+        // ═══════════════════════════════════════════════════════════════════
+        // LIGHTING
+        // ═══════════════════════════════════════════════════════════════════
+
+        // Ambient light
+        const ambientLight = new THREE.AmbientLight(0x111111, 0.3);
+        scene.add(ambientLight);
+
+        // Main directional light
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        dirLight.position.set(10, 15, 8);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.camera.left = -50;
+        dirLight.shadow.camera.right = 50;
+        dirLight.shadow.camera.top = 50;
+        dirLight.shadow.camera.bottom = -50;
+        scene.add(dirLight);
+
+        // Gold accent spotlight
+        const spotLight = new THREE.SpotLight(0xC8A96E, 2);
+        spotLight.position.set(8, 10, 5);
+        spotLight.target.position.set(0, 0, 0);
+        spotLight.angle = Math.PI / 4;
+        spotLight.penumbra = 0.3;
+        scene.add(spotLight);
+        scene.add(spotLight.target);
+
+        // Red glow light
+        const redLight = new THREE.PointLight(0xFF2D00, 1.5);
+        redLight.position.set(-5, 2, -8);
+        scene.add(redLight);
+
+        // ═══════════════════════════════════════════════════════════════════
+        // BUILD THE 3D SUPERCAR
+        // ═══════════════════════════════════════════════════════════════════
+
+        const carGroup = new THREE.Group();
+        scene.add(carGroup);
+
+        // Car material
+        const carMaterial = new THREE.MeshStandardMaterial({
+            color: 0xCC0000,
+            metalness: 0.95,
+            roughness: 0.05,
+            envMapIntensity: 1
+        });
+
+        // ─── Body (sculpted coupe shape) ───
+        const bodyGroup = new THREE.Group();
+
+        // Main chassis (low-slung cylinder)
+        const chassisGeom = new THREE.BoxGeometry(1.8, 0.8, 4.2);
+        const chassis = new THREE.Mesh(chassisGeom, carMaterial);
+        chassis.position.y = 0.5;
+        chassis.castShadow = true;
+        chassis.receiveShadow = true;
+        bodyGroup.add(chassis);
+
+        // Nose cone
+        const noseGeom = new THREE.ConeGeometry(0.7, 1.2, 8);
+        const nose = new THREE.Mesh(noseGeom, carMaterial);
+        nose.position.set(0, 0.5, 2.3);
+        nose.rotation.z = Math.PI / 2;
+        nose.castShadow = true;
+        bodyGroup.add(nose);
+
+        // Windshield (angled transparent plane)
+        const windshieldGeom = new THREE.PlaneGeometry(1.4, 0.8);
+        const windshieldMaterial = new THREE.MeshPhysicalMaterial({
+            color: 0x1a4d7a,
+            transparent: true,
+            opacity: 0.3,
+            roughness: 0.1,
+            metalness: 0.2
+        });
+        const windshield = new THREE.Mesh(windshieldGeom, windshieldMaterial);
+        windshield.position.set(0, 1.2, 0.5);
+        windshield.rotation.x = -0.3;
+        windshield.castShadow = false;
+        bodyGroup.add(windshield);
+
+        // ─── Wheels ───
+        function createWheel() {
+            const wheelGroup = new THREE.Group();
+
+            // Tire (torus)
+            const tireGeom = new THREE.TorusGeometry(0.5, 0.2, 16, 100);
+            const tireMaterial = new THREE.MeshStandardMaterial({
+                color: 0x1a1a1a,
+                metalness: 0.1,
+                roughness: 0.8
+            });
+            const tire = new THREE.Mesh(tireGeom, tireMaterial);
+            tire.rotation.y = Math.PI / 2;
+            tire.castShadow = true;
+            wheelGroup.add(tire);
+
+            // Rim (cylinder with detail)
+            const rimGeom = new THREE.CylinderGeometry(0.45, 0.45, 0.12, 8);
+            const rimMaterial = new THREE.MeshStandardMaterial({
+                color: 0x2a2a2a,
+                metalness: 0.8,
+                roughness: 0.2
+            });
+            const rim = new THREE.Mesh(rimGeom, rimMaterial);
+            rim.rotation.z = Math.PI / 2;
+            rim.castShadow = true;
+            wheelGroup.add(rim);
+
+            return wheelGroup;
+        }
+
+        // Front wheels
+        const frontLeftWheel = createWheel();
+        frontLeftWheel.position.set(-1.2, 0.5, 1.2);
+        bodyGroup.add(frontLeftWheel);
+
+        const frontRightWheel = createWheel();
+        frontRightWheel.position.set(1.2, 0.5, 1.2);
+        bodyGroup.add(frontRightWheel);
+
+        // Rear wheels
+        const rearLeftWheel = createWheel();
+        rearLeftWheel.position.set(-1.2, 0.5, -1.5);
+        bodyGroup.add(rearLeftWheel);
+
+        const rearRightWheel = createWheel();
+        rearRightWheel.position.set(1.2, 0.5, -1.5);
+        bodyGroup.add(rearRightWheel);
+
+        // ─── Headlights ───
+        const headlightGeom = new THREE.SphereGeometry(0.25, 16, 16);
+        const headlightMaterial = new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            emissive: 0xffffff,
+            emissiveIntensity: 0.8,
+            metalness: 0.3,
+            roughness: 0.5
+        });
+
+        const leftHeadlight = new THREE.Mesh(headlightGeom, headlightMaterial);
+        leftHeadlight.position.set(-0.5, 0.8, 2.2);
+        leftHeadlight.castShadow = true;
+        bodyGroup.add(leftHeadlight);
+
+        const rightHeadlight = new THREE.Mesh(headlightGeom, headlightMaterial);
+        rightHeadlight.position.set(0.5, 0.8, 2.2);
+        rightHeadlight.castShadow = true;
+        bodyGroup.add(rightHeadlight);
+
+        // ─── Taillights ───
+        const taillightGeom = new THREE.BoxGeometry(0.3, 0.15, 0.1);
+        const taillightMaterial = new THREE.MeshStandardMaterial({
+            color: 0xFF2D00,
+            emissive: 0xFF2D00,
+            emissiveIntensity: 0.9,
+            metalness: 0.4,
+            roughness: 0.3
+        });
+
+        const leftTaillight = new THREE.Mesh(taillightGeom, taillightMaterial);
+        leftTaillight.position.set(-0.8, 0.7, -2.2);
+        leftTaillight.castShadow = true;
+        bodyGroup.add(leftTaillight);
+
+        const rightTaillight = new THREE.Mesh(taillightGeom, taillightMaterial);
+        rightTaillight.position.set(0.8, 0.7, -2.2);
+        rightTaillight.castShadow = true;
+        bodyGroup.add(rightTaillight);
+
+        // ─── Exhaust pipes ───
+        const exhaustGeom = new THREE.CylinderGeometry(0.15, 0.15, 0.8, 8);
+        const exhaustMaterial = new THREE.MeshStandardMaterial({
+            color: 0x333333,
+            metalness: 0.9,
+            roughness: 0.3
+        });
+
+        const leftExhaust = new THREE.Mesh(exhaustGeom, exhaustMaterial);
+        leftExhaust.position.set(-0.6, 0.4, -2.3);
+        leftExhaust.castShadow = true;
+        bodyGroup.add(leftExhaust);
+
+        const rightExhaust = new THREE.Mesh(exhaustGeom, exhaustMaterial);
+        rightExhaust.position.set(0.6, 0.4, -2.3);
+        rightExhaust.castShadow = true;
+        bodyGroup.add(rightExhaust);
+
+        carGroup.add(bodyGroup);
+
+        // ─── Floor/Track ───
+        const floorGeom = new THREE.PlaneGeometry(100, 100);
+        const floorMaterial = new THREE.MeshStandardMaterial({
+            color: 0x1a1a1a,
+            metalness: 0.8,
+            roughness: 0.3
+        });
+        const floor = new THREE.Mesh(floorGeom, floorMaterial);
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.y = -0.1;
+        floor.receiveShadow = true;
+        scene.add(floor);
+
+        // ═══════════════════════════════════════════════════════════════════
+        // CAMERA & INTERACTIVITY
+        // ═══════════════════════════════════════════════════════════════════
+
+        let mouse = { x: 0, y: 0 };
+        let scrollProgress = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        });
+
+        window.addEventListener('scroll', () => {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            scrollProgress = window.scrollY / docHeight;
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // ═══════════════════════════════════════════════════════════════════
+        // ANIMATION LOOP
+        // ═══════════════════════════════════════════════════════════════════
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Auto-rotation on Y-axis
+            carGroup.rotation.y += 0.003;
+
+            // Mouse parallax tilt
+            bodyGroup.rotation.z = mouse.x * 0.15;
+            bodyGroup.rotation.x = mouse.y * 0.1;
+
+            // Scroll effects
+            carGroup.scale.set(
+                1 - scrollProgress * 0.4,
+                1 - scrollProgress * 0.4,
+                1 - scrollProgress * 0.4
+            );
+
+            carGroup.position.x = scrollProgress * 3;
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // ═══════════════════════════════════════════════════════════════════
+        // STATS BAR & ANIMATIONS
+        // ═══════════════════════════════════════════════════════════════════
+
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Stats bar visibility
+        const statsBar = document.getElementById('stats-bar');
+        ScrollTrigger.create({
+            trigger: '.models-section',
+            start: 'top 20%',
+            onEnter: () => statsBar.classList.add('visible'),
+            onLeaveBack: () => statsBar.classList.remove('visible')
+        });
+
+        // Animate stats numbers
+        function animateStats() {
+            document.querySelectorAll('.stat-value').forEach((el) => {
+                const target = parseFloat(el.getAttribute('data-target'));
+                gsap.to(el, {
+                    duration: 2,
+                    innerHTML: target.toFixed(1),
+                    snap: { innerHTML: 0.1 },
+                    scrollTrigger: {
+                        trigger: el,
+                        start: 'top 80%'
+                    }
+                });
+            });
+        }
+
+        setTimeout(animateStats, 500);
+
+        // Hero headline animation
+        gsap.to('.hero-headline span', {
+            duration: 0.8,
+            opacity: 1,
+            y: 0,
+            stagger: 0.2,
+            delay: 0.5
+        });
+
+        gsap.to('.hero-headline span', {
+            opacity: 0,
+            y: 60,
+            duration: 0
+        });
+
+        // Model cards stagger reveal
+        gsap.to('.model-card', {
+            duration: 0.8,
+            opacity: 1,
+            y: 0,
+            stagger: 0.15,
+            scrollTrigger: {
+                trigger: '.models-grid',
+                start: 'top 60%'
+            }
+        });
+
+        gsap.to('.model-card', {
+            opacity: 0,
+            y: 40,
+            duration: 0
+        });
+
+        // Performance features slide-in
+        gsap.to('.feature-block', {
+            duration: 0.8,
+            opacity: 1,
+            x: 0,
+            stagger: 0.2,
+            scrollTrigger: {
+                trigger: '.performance-features',
+                start: 'top 60%'
+            }
+        });
+
+        gsap.to('.feature-block', {
+            opacity: 0,
+            x: 40,
+            duration: 0
+        });
+
+        // ═══════════════════════════════════════════════════════════════════
+        // CUSTOM CURSOR
+        // ═══════════════════════════════════════════════════════════════════
+
+        const cursor = document.querySelector('.cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        // Hover effects
+        document.querySelectorAll('button, a, .model-card').forEach((el) => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+        });
+
+        document.addEventListener('mouseout', () => {
+            cursor.style.opacity = '0';
+        });
+
+        document.addEventListener('mouseover', () => {
+            cursor.style.opacity = '1';
+        });
+
+        // ═══════════════════════════════════════════════════════════════════
+        // TIMELINE HORIZONTAL SCROLL
+        // ═══════════════════════════════════════════════════════════════════
+
+        const timelineScroll = document.getElementById('timeline-scroll');
+
+        ScrollTrigger.create({
+            trigger: '.timeline-section',
+            start: 'top center',
+            end: 'center center',
+            onUpdate: (self) => {
+                const scrollAmount = self.progress * (timelineScroll.scrollWidth - timelineScroll.clientWidth);
+                gsap.to(timelineScroll, {
+                    scrollLeft: scrollAmount,
+                    duration: 0.5,
+                    overwrite: 'auto'
+                });
+            }
+        });
+
+        // ═══════════════════════════════════════════════════════════════════
+        // PAGE LOAD ANIMATION
+        // ═══════════════════════════════════════════════════════════════════
+
+        window.addEventListener('load', () => {
+            gsap.from('body', {
+                opacity: 0,
+                duration: 1.2,
+                ease: 'power2.inOut'
+            });
+        });
+
+        // ═══════════════════════════════════════════════════════════════════
+        // BUTTON INTERACTIONS
+        // ═══════════════════════════════════════════════════════════════════
+
+        document.querySelectorAll('button').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+                console.log('Button clicked:', btn.textContent.trim());
+                // Add your CTA handling here
+            });
+        });
+
+    </script>
+
+</body>
+</html>
